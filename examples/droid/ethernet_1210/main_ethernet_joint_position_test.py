@@ -30,29 +30,26 @@ def client_module(monkeypatch):
 def test_collection_state_before_first_and_repeated_rollouts(client_module, monkeypatch, tmp_path):
     client = client_module
     provenance = json.loads((HERE / "initial_state.json").read_text())
-    expected_q = np.asarray(provenance["reset_joint_position"], dtype=np.float32)
-    expected_gripper = provenance["reset_gripper_position"]
-    assert expected_gripper == 1.0
-    np.testing.assert_array_equal(client.COLLECTION_INITIAL_JOINT_POSITION, provenance["reset_joint_position"])
+    expected_q = np.asarray(provenance["reset_joint_position"])
+    start = provenance["selected_episode"]
+    assert start["kept_first_gripper_command"] == provenance["reset_gripper_command"] == 0.0
+    assert start["kept_first_gripper_observation"] == 1.0
     events, requests, resets, commands = [], [], [], []
 
     class Robot:
         def __init__(self, **kwargs):
             assert kwargs == {"action_space": "joint_position", "gripper_action_space": "position", "do_reset": False}
             events.append("robot_created")
+            self.reset_joints = np.zeros(7)
             self.q = None
             self.gripper = None
 
         def reset(self):
-            raise AssertionError("Generic DROID home/open-gripper reset must never run")
-
-        def update_robot(self, action, **kwargs):
-            assert kwargs == {"action_space": "joint_position", "gripper_action_space": "position", "blocking": True}
-            np.testing.assert_array_equal(action[:7], expected_q)
-            assert action[7] == expected_gripper
+            np.testing.assert_array_equal(self.reset_joints, expected_q)
             events.append("collection_reset")
-            resets.append(action.copy())
-            self.q, self.gripper = action[:7].copy(), float(action[7])
+            resets.append(self.reset_joints.copy())
+            self.q = self.reset_joints.copy()
+            self.gripper = start["kept_first_gripper_observation"]
 
         def get_observation(self):
             assert self.q is not None, "Observation requested before blocking reset completed"
@@ -69,7 +66,8 @@ def test_collection_state_before_first_and_repeated_rollouts(client_module, monk
         def step(self, action):
             events.append("step")
             commands.append(action.copy())
-            self.q, self.gripper = action[:7].copy(), float(action[7])
+            self.q = action[:7].copy()
+            self.gripper = 1.0 - float(action[7])
 
     class Policy:
         def __init__(self, host, port):
@@ -82,7 +80,9 @@ def test_collection_state_before_first_and_repeated_rollouts(client_module, monk
         def infer(self, request):
             events.append("infer")
             requests.append(request)
-            target = np.r_[request["observation/joint_position"] + 0.01, 1.0].astype(np.float32)
+            # Start open and end closed so the next rollout has to reset the gripper.
+            gripper = start["kept_first_gripper_command"] if len(requests) % 2 else 1.0
+            target = np.r_[request["observation/joint_position"] + 0.01, gripper].astype(np.float32)
             return {"actions": np.repeat(target[None, :], 16, axis=0)}
 
     monkeypatch.setattr(client, "RobotEnv", Robot)
@@ -97,6 +97,7 @@ def test_collection_state_before_first_and_repeated_rollouts(client_module, monk
     assert events[:4] == ["policy_connected", "robot_created", "collection_reset", "infer"]
     assert len(resets) == 2
     assert len(commands) == 18
+    assert [action[7] for action in commands] == ([0.0] * 8 + [1.0]) * 2
     assert len(requests) == 4  # Two queries per nine-step rollout with an eight-action execution horizon.
     for first_request in (requests[0], requests[2]):
         np.testing.assert_array_equal(first_request["observation/joint_position"], expected_q)

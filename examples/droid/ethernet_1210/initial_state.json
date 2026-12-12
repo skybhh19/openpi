@@ -23,7 +23,8 @@
       2.5738494396209717,
       1.557735562324524
     ],
-    "raw_first_gripper": 1.0,
+    "raw_first_gripper_observation": 1.0,
+    "raw_first_gripper_command": 0.0,
     "first_kept_step": 5,
     "kept_first_joint": [
       -0.03297247365117073,
@@ -34,7 +35,8 @@
       2.5738511085510254,
       1.5577383041381836
     ],
-    "kept_first_gripper": 1.0,
+    "kept_first_gripper_observation": 1.0,
+    "kept_first_gripper_command": 0.0,
     "raw_first_target": [
       -0.03599559888243675,
       -0.06214749260107055,
@@ -54,7 +56,7 @@
     2.5738494396209717,
     1.557735562324524
   ],
-  "reset_gripper_position": 1.0,
+  "reset_gripper_command": 0.0,
   "raw_start_joint_median": [
     -0.03111455775797367,
     -0.05982847139239311,
@@ -82,10 +84,14 @@
     2.6185498237609863,
     1.5960131883621216
   ],
-  "raw_start_gripper_min": 1.0,
-  "raw_start_gripper_max": 1.0,
-  "retained_start_gripper_min": 1.0,
-  "retained_start_gripper_max": 1.0,
+  "raw_start_gripper_observation_min": 1.0,
+  "raw_start_gripper_observation_max": 1.0,
+  "raw_start_gripper_command_min": 0.0,
+  "raw_start_gripper_command_max": 0.0,
+  "retained_start_gripper_observation_min": 1.0,
+  "retained_start_gripper_observation_max": 1.0,
+  "retained_start_gripper_command_min": 0.0,
+  "retained_start_gripper_command_max": 0.0,
   "max_raw_to_retained_start_joint_difference_rad": 0.0013575367629528046,
   "converted_first_states_match_retained_raw_states_atol": 1e-06
 }

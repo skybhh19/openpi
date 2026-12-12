@@ -111,18 +111,21 @@ instruction above. Camera `31078156` is ignored. Websocket actions are already
 absolute joint targets after the server's inverse transform; the client does not
 add the joint state again.
 
-Evaluation resets to a recorded Ethernet collection start, including a **closed
-gripper (`1.0`)**, before the first rollout and between rollouts. It creates
-`RobotEnv` with `do_reset=False` to avoid the generic DROID home/open-gripper reset,
-then uses a blocking joint-position/gripper-position command. The policy connection
-is established before creating the robot environment.
+The client connects to the policy server, creates `RobotEnv` with `do_reset=False`,
+and sets `env.reset_joints` to the recorded Ethernet arm pose. Before each rollout,
+DROID's standard `env.reset()` opens the gripper and then moves the arm to that pose.
+The policy controls the gripper from the first inference step onward.
 
-On panda4, a repeat rollout failed in the remote Franky server's
-`update_joints` when `json.dump` received a Tensor. The remote server code is
-outside this repository. The hardware-free reset tests cover the client calls only.
+All 85 demonstrations start with an **open gripper**. Both raw and first retained
+frames have `observation/robot_state/gripper_position = 1.0` and
+`action/gripper_position = 0.0`. Sending the observation value as a command would
+close the gripper. The client passes the live observation to the policy unchanged.
 
-All 85 raw frame-0 states and their first retained training states were checked;
-every gripper starts at `1.0`. The reset uses raw frame 0 of fully observable
+The previous combined reset command triggered a Tensor serialization error in
+panda4's remote Franky server. The standard DROID reset calls `update_joints`
+directly. The remote server is outside this repository and still needs hardware verification.
+
+The arm pose comes from raw frame 0 of fully observable
 episode 20 (`Thu_Dec_10_19:17:36_2026`), the full-demo start closest to the median
 joint vector across all 85 starts. The recorded joint angles in radians are:
 
