@@ -1,0 +1,91 @@
+{
+  "dataset": "jasonyan/droid_ethernet_20261210_jointpos",
+  "source_manifest": "/iris/u/jasonyan/ethernet-vla-2026-12-10/lerobot/jasonyan/droid_ethernet_20261210_jointpos/source_manifest.json",
+  "source_manifest_sha256": "7b3f8dbeff8a0788b9540c2d5d33ec0d0e0651b019ef0c123efddc25ea15cdbe",
+  "audited_episodes": 85,
+  "audited_full_episodes": 42,
+  "selection": "Among fully observable demos, choose the raw frame-0 joint vector with smallest Euclidean distance to the componentwise median of all 85 raw frame-0 joint vectors.",
+  "selected_episode": {
+    "episode_index": 20,
+    "raw_episode": "success/2026-12-10/Thu_Dec_10_19:17:36_2026",
+    "observability": "full",
+    "raw_steps": 261,
+    "idle_steps": 18,
+    "unmatched_active_steps": 0,
+    "frames": 243,
+    "path": "/iris/u/jasonyan/droid_uncalibrated/ethernet-2026-12-10/success/2026-12-10/Thu_Dec_10_19:17:36_2026/trajectory.h5",
+    "raw_first_joint": [
+      -0.032994531095027924,
+      -0.06159379705786705,
+      -0.005814111325889826,
+      -2.5575807094573975,
+      0.01701810397207737,
+      2.5738494396209717,
+      1.557735562324524
+    ],
+    "raw_first_gripper": 1.0,
+    "first_kept_step": 5,
+    "kept_first_joint": [
+      -0.03297247365117073,
+      -0.06160491332411766,
+      -0.00580909987911582,
+      -2.557581663131714,
+      0.017016781494021416,
+      2.5738511085510254,
+      1.5577383041381836
+    ],
+    "kept_first_gripper": 1.0,
+    "raw_first_target": [
+      -0.03599559888243675,
+      -0.06214749260107055,
+      -0.003210934577509761,
+      -2.5566093618399464,
+      0.017759410431608558,
+      2.57164365099743,
+      1.556439801119268
+    ]
+  },
+  "reset_joint_position": [
+    -0.032994531095027924,
+    -0.06159379705786705,
+    -0.005814111325889826,
+    -2.5575807094573975,
+    0.01701810397207737,
+    2.5738494396209717,
+    1.557735562324524
+  ],
+  "reset_gripper_position": 1.0,
+  "raw_start_joint_median": [
+    -0.03111455775797367,
+    -0.05982847139239311,
+    -0.006215110421180725,
+    -2.561079740524292,
+    0.01713976263999939,
+    2.5937178134918213,
+    1.5583776235580444
+  ],
+  "raw_start_joint_min": [
+    -0.04339485615491867,
+    -0.08329349011182785,
+    -0.014156089164316654,
+    -2.5802323818206787,
+    -0.021839410066604614,
+    2.5529966354370117,
+    1.5558500289916992
+  ],
+  "raw_start_joint_max": [
+    -0.018028592690825462,
+    -0.034847598522901535,
+    0.010708698071539402,
+    -2.5339913368225098,
+    0.019117742776870728,
+    2.6185498237609863,
+    1.5960131883621216
+  ],
+  "raw_start_gripper_min": 1.0,
+  "raw_start_gripper_max": 1.0,
+  "retained_start_gripper_min": 1.0,
+  "retained_start_gripper_max": 1.0,
+  "max_raw_to_retained_start_joint_difference_rad": 0.0013575367629528046,
+  "converted_first_states_match_retained_raw_states_atol": 1e-06
+}

@@ -524,6 +524,9 @@ class LeRobotDROIDJointPositionDataConfig(DataConfigFactory):
     converts model outputs back to absolute joint positions for inference.
     """
 
+    # Override the dataset task text; also supplies a fallback prompt when serving.
+    default_prompt: str | None = None
+
     @override
     def create(self, assets_dirs: pathlib.Path, model_config: _model.BaseModelConfig) -> DataConfig:
         repack_transform = _transforms.Group(
@@ -536,14 +539,17 @@ class LeRobotDROIDJointPositionDataConfig(DataConfigFactory):
                         "observation/joint_position": "joint_position",
                         "observation/gripper_position": "gripper_position",
                         "actions": "actions",
-                        "prompt": "prompt",
+                        **({"prompt": "prompt"} if self.default_prompt is None else {}),
                     }
                 )
             ]
         )
 
         data_transforms = _transforms.Group(
-            inputs=[droid_policy.DroidInputs(model_type=model_config.model_type)],
+            inputs=[
+                _transforms.InjectDefaultPrompt(self.default_prompt),
+                droid_policy.DroidInputs(model_type=model_config.model_type),
+            ],
             outputs=[droid_policy.DroidOutputs()],
         )
 
@@ -1954,8 +1960,55 @@ def _make_cup_hanging_09132026_config(checkpoint: str, subset: str) -> TrainConf
     )
 
 
+def _make_pi05_base_droid_ethernet_20261210_config(subset: str) -> TrainConfig:
+    prompt = "Insert the Ethernet cable into the port"
+    config = _make_pi05_base_droid_jointpos_low_mem_config(
+        name=f"pi05_base_droid_ethernet_20261210_jointpos_franka_stats_{subset}_low_mem_finetune",
+        repo_id="jasonyan/droid_ethernet_20261210_jointpos",
+        save_interval=20_000,
+        episode_indices_path=None
+        if subset == "full"
+        else f"examples/droid/ethernet_1210/lerobot_filtering_keys/ethernet_20261210_{subset}_episode_indices.json",
+        assets=AssetsConfig(
+            assets_dir="/iris/u/tiangao/projects/openpi/assets/pi05_base_pretrained",
+            asset_id="franka",
+        ),
+    )
+    return dataclasses.replace(
+        config,
+        data=dataclasses.replace(
+            config.data,
+            default_prompt=prompt,
+            base_config=dataclasses.replace(config.data.base_config, prompt_from_task=False),
+        ),
+        weight_loader=weight_loaders.CheckpointWeightLoader(
+            "/iliad/u/tiangao/projects/openpi/data/openpi_cache/openpi-assets/checkpoints/pi05_base/params"
+        ),
+        keep_period=None,
+        policy_metadata={
+            "task_prompt": prompt,
+            "exterior_camera_id": "23404442",
+            "wrist_camera_id": "17471093",
+            "ignored_camera_ids": ["31078156"],
+            "action_space": "joint_position",
+        },
+    )
+
+
 # Use `get_config` if you need to get a config by name in your code.
 _CONFIGS = [
+    *(
+        _make_pi05_base_droid_ethernet_20261210_config(subset)
+        for subset in (
+            "observabilitypct80",
+            "observabilitypct60",
+            "observabilitypct40",
+            "full",
+            "randompct80",
+            "randompct60",
+            "randompct40",
+        )
+    ),
     *(
         _make_pi05_droid_pen_in_cup_09212026_low_mem_config(subset)
         for subset in (
